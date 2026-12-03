@@ -27,13 +27,16 @@ def amr_load_data(file_name_list):
     labels = set()
     for file in file_name_list:
         with open(file, 'r') as f:
-            data = f.read().split('\n')[1:]
+            data = f.read().split('\n')
             for entry in data:
                 if not entry:
                     continue
                 entry = entry.split('\t')
                 sample = entry[0].split('.')[0]
-                count = float(entry[2])
+                try:
+                    count = float(entry[2])
+                except (IndexError, ValueError):
+                    continue  # skip a header line only if present (legacy runresistome output)
                 gene_name = entry[1]
                 try:
                     samples[sample][gene_name] = count
